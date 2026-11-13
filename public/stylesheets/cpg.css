@@ -2232,3 +2232,256 @@
   border-color: rgba(255, 110, 110, 0.35);
   background: rgba(255, 110, 110, 0.08);
 }
+
+/* ============================================================
+   ABOUT PAGE
+   ============================================================ */
+
+   .cpg-about-page .cpg-section {
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+  
+  /* Hero */
+  
+  .cpg-about-page h1 {
+    max-width: 1050px;
+    font-size: clamp(2.6rem, 4.5vw, 4.5rem);
+    line-height: 1.15;
+    margin-bottom: 28px;
+  }
+  
+  .cpg-about-page h2 {
+    max-width: 1050px;
+    margin: 0 auto 30px;
+    font-size: clamp(2rem, 3.2vw, 3.2rem);
+    line-height: 1.2;
+  }
+  
+  /* Body copy */
+  
+  .cpg-about-page .cpg-section p {
+    line-height: 1.75;
+  }
+  
+  .cpg-about-page .cpg-section p + p {
+    margin-top: 20px;
+  }
+  
+  /* Expertise section */
+  
+  .cpg-about-page .cpg-about-expertise-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 44px;
+  }
+  
+  .cpg-about-page .cpg-about-expertise-card {
+    padding: 32px;
+    border: 1px solid rgba(170, 100, 255, 0.2);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.025);
+  }
+  
+  .cpg-about-page .cpg-about-expertise-card h3 {
+    font-size: clamp(1.5rem, 2vw, 2rem);
+    margin-bottom: 18px;
+  }
+  
+  .cpg-about-page .cpg-about-expertise-card p {
+    margin-bottom: 24px;
+  }
+  
+  @media (max-width: 900px) {
+    .cpg-about-page .cpg-about-expertise-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  @media (max-width: 600px) {
+    .cpg-about-page .cpg-section {
+      padding-top: 52px;
+      padding-bottom: 52px;
+    }
+  
+    .cpg-about-page h1 {
+      font-size: clamp(2.3rem, 9vw, 3.2rem);
+    }
+  
+    .cpg-about-page h2 {
+      font-size: clamp(1.9rem, 7vw, 2.6rem);
+    }
+  
+    .cpg-about-page .cpg-about-expertise-card {
+      padding: 24px;
+    }
+  }
+
+
+/* ============================================================
+   ABOUT PAGE — EXPERTISE CARDS
+   ============================================================ */
+
+.cpg-about-page .cpg-about-expertise {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 48px;
+}
+
+.cpg-about-page .cpg-about-expertise-card {
+  display: flex;
+  flex-direction: column;
+  padding: 36px 30px;
+  background: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  transition: border-color 0.2s ease;
+}
+
+.cpg-about-page .cpg-about-expertise-card:hover {
+  border-color: rgba(170, 85, 255, 0.55);
+}
+
+.cpg-about-page .cpg-about-expertise-card h3 {
+  margin: 0 0 20px;
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  line-height: 1.25;
+}
+
+.cpg-about-page .cpg-about-expertise-card p {
+  flex-grow: 1;
+  margin: 0 0 28px;
+  line-height: 1.7;
+}
+
+.cpg-about-page .cpg-about-expertise-card a {
+  display: inline-block;
+  align-self: flex-start;
+  color: var(--cpg-purple-light);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.cpg-about-page .cpg-about-expertise-card a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .cpg-about-page .cpg-about-expertise {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ABOUT PAGE — KEEP EXPERTISE LINK ARROWS WITH TEXT */
+
+.cpg-about-page .cpg-about-expertise-card a span {
+  display: inline-block;
+  white-space: nowrap;
+  margin-left: 4px;
+}
+
+.cpg-about-page .cpg-link-nowrap {
+  white-space: nowrap;
+}
+
+
+/* ============================================================
+   ABOUT PAGE — HOW WE WORK
+   ============================================================ */
+
+   .cpg-about-process-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 48px;
+  }
+  
+  .cpg-about-process-step {
+    padding: 32px;
+    background: var(--cpg-surface);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+  }
+  
+  .cpg-about-process-number {
+    display: block;
+    margin-bottom: 24px;
+    color: var(--cpg-purple-light);
+    font-size: 0.95rem;
+    letter-spacing: 0.12em;
+  }
+  
+  .cpg-about-process-step h3 {
+    margin-bottom: 20px;
+    font-size: clamp(1.5rem, 2vw, 2rem);
+  }
+  
+  .cpg-about-process-step p {
+    margin: 0;
+    line-height: 1.7;
+  }
+  
+  @media (max-width: 1100px) {
+    .cpg-about-process-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  
+  @media (max-width: 640px) {
+    .cpg-about-process-grid {
+      grid-template-columns: 1fr;
+    }
+  
+    .cpg-about-process-step {
+      padding: 28px;
+    }
+  }
+
+
+/* ============================================================
+   ABOUT PAGE — EXPERIENCE & FINAL CTA
+   ============================================================ */
+
+/* Improve readability of the experience section */
+.cpg-about-section[aria-labelledby="about-experience-heading"] p:not(.cpg-section__eyebrow) {
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Give the closing CTA a clear visual hierarchy */
+.cpg-about-cta {
+  text-align: center;
+}
+
+.cpg-about-cta > .cpg-container > p:not(.cpg-section__eyebrow) {
+  max-width: 850px;
+  margin: 0 auto 32px;
+}
+
+.cpg-about-cta-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 28px;
+  border: 1px solid var(--cpg-purple-light);
+  border-radius: 8px;
+  color: var(--cpg-white);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.cpg-about-cta-link:hover,
+.cpg-about-cta-link:focus-visible {
+  background-color: rgba(160, 70, 255, 0.12);
+  border-color: var(--cpg-white);
+}
+
+  
+
+
