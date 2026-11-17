@@ -6,6 +6,7 @@ const path = require("path");
 const { Resend } = require("resend");
 const { rateLimit } = require("express-rate-limit");
 
+
 // --------------------------------------------------
 // APPLICATION INITIALIZATION
 // --------------------------------------------------
@@ -124,6 +125,11 @@ app.get("/about", (req, res) => {
   res.render("about");
 });
 
+// Privacy Policy
+app.get("/privacy", (req, res) => {
+  res.render("privacy");
+});
+
 
 // --------------------------------------------------
 // CONTACT FORM — RATE LIMITING
@@ -169,34 +175,36 @@ app.get("/contact", (req, res) => {
 // CONTACT FORM — SUBMISSION
 // --------------------------------------------------
 
-// Validate submissions and deliver inquiries through Resend.
+// Validate submissions, filter spam, and deliver inquiries through Resend.
 app.post("/contact", contactLimiter, async (req, res) => {
 
   // ------------------------------------------------
   // NORMALIZE INPUT
   // ------------------------------------------------
 
+  const body = req.body || {};
+
   const name =
-    typeof req.body.name === "string"
-      ? req.body.name.trim()
+    typeof body.name === "string"
+      ? body.name.trim()
       : "";
 
   const email =
-    typeof req.body.email === "string"
-      ? req.body.email.trim()
+    typeof body.email === "string"
+      ? body.email.trim()
       : "";
 
   const company =
-    typeof req.body.company === "string"
-      ? req.body.company.trim()
+    typeof body.company === "string"
+      ? body.company.trim()
       : "";
 
   const message =
-    typeof req.body.message === "string"
-      ? req.body.message.trim()
+    typeof body.message === "string"
+      ? body.message.trim()
       : "";
 
-  const service = getContactService(req.body.service);
+  const service = getContactService(body.service);
 
 
   // ------------------------------------------------
@@ -205,7 +213,31 @@ app.post("/contact", contactLimiter, async (req, res) => {
 
   // Legitimate visitors should never populate this field.
   // Silently discard submissions that fill the honeypot.
-  if (req.body.website) {
+  if (body.website) {
+    console.warn(
+      "Contact form: Honeypot submission blocked."
+    );
+
+    return res.redirect(303, "/contact");
+  }
+
+
+  // ------------------------------------------------
+  // KNOWN SPAM PATTERN PROTECTION
+  // ------------------------------------------------
+
+  // Block recurring automated test submissions.
+  // Match the complete pattern to minimize false positives.
+  const isKnownSpam =
+    name.toLowerCase() === "test user" &&
+    company.toLowerCase() === "test company" &&
+    message.toLowerCase() === "test";
+
+  if (isKnownSpam) {
+    console.warn(
+      "Contact form: Known spam pattern blocked."
+    );
+
     return res.redirect(303, "/contact");
   }
 
@@ -223,7 +255,7 @@ app.post("/contact", contactLimiter, async (req, res) => {
     validEmail &&
     email.length <= 254 &&
     company.length <= 160 &&
-    message.length > 0 &&
+    message.length >= 10 &&
     message.length <= 5000;
 
   if (!validSubmission) {
@@ -231,7 +263,7 @@ app.post("/contact", contactLimiter, async (req, res) => {
       service,
       status: "error",
       feedback:
-        "Please check the required fields and try again."
+        "Please check the required fields and include a message of at least 10 characters."
     });
   }
 
