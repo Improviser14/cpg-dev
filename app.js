@@ -73,13 +73,17 @@ app.set("views", path.join(__dirname, "views"));
 // --------------------------------------------------
 
 // Parse standard HTML forms and JSON request bodies.
+// Limit request sizes and reject compressed request bodies
+// to reduce denial-of-service attack exposure.
 app.use(express.urlencoded({
   extended: false,
-  limit: "20kb"
+  limit: "20kb",
+  inflate: false
 }));
 
 app.use(express.json({
-  limit: "20kb"
+  limit: "20kb",
+  inflate: false
 }));
 
 // Serve CSS, JavaScript, fonts and images.
