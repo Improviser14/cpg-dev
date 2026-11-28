@@ -7,7 +7,8 @@
   },
   "main": "app.js",
   "scripts": {
-    "start": "node app.js"
+    "start": "node app.js",
+    "build:css": "node scripts/build-css.js"
   },
   "author": "Christopher Galvan",
   "license": "ISC",
