@@ -13,13 +13,10 @@ const { rateLimit } = require("express-rate-limit");
 
 const app = express();
 
-// Initialize email delivery using server-side credentials.
-// API keys must remain in .env locally and Heroku config in production.
 const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
   : null;
 
-// Approved service categories for contact inquiries.
 const CONTACT_SERVICES = {
   general: "General inquiry",
   "digital-intelligence": "Digital Intelligence & Analytics",
@@ -27,7 +24,6 @@ const CONTACT_SERVICES = {
   "optimization-development": "Optimization & Development"
 };
 
-// Validate service values received from URLs or form submissions.
 function getContactService(value) {
   return (
     typeof value === "string" &&
@@ -39,12 +35,101 @@ function getContactService(value) {
 
 
 // --------------------------------------------------
+// CLOUDFLARE TURNSTILE CONFIGURATION
+// --------------------------------------------------
+
+const TURNSTILE_SITE_KEY = process.env.TURNSTILE_SITE_KEY || "";
+const TURNSTILE_SECRET_KEY = process.env.TURNSTILE_SECRET_KEY || "";
+
+const TURNSTILE_VERIFY_URL =
+  "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
+const IS_PRODUCTION = process.env.ENVIRONMENT === "prod";
+
+const TEST_SITE_KEY = "1x00000000000000000000AA";
+const TEST_SECRET_KEY = "1x0000000000000000000000000000000AA";
+
+// Pass the public site key to every contact page rendering.
+function renderContact(res, options = {}, statusCode = 200) {
+  return res.status(statusCode).render("contact", {
+    service: "general",
+    status: null,
+    feedback: null,
+    ...options,
+    turnstileSiteKey: TURNSTILE_SITE_KEY
+  });
+}
+
+// Verify the Turnstile token before sending an email.
+// Fail closed: errors, missing tokens, and failed verification
+// must never allow the email operation to proceed.
+async function verifyTurnstile(token) {
+  if (
+    !TURNSTILE_SECRET_KEY ||
+    typeof token !== "string" ||
+    token.length === 0 ||
+    token.length > 2048
+  ) {
+    return false;
+  }
+
+  try {
+    const response = await fetch(TURNSTILE_VERIFY_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: new URLSearchParams({
+        secret: TURNSTILE_SECRET_KEY,
+        response: token
+      }),
+      signal: AbortSignal.timeout(8000)
+    });
+
+    if (!response.ok) {
+      console.error(
+        "Turnstile verification service returned:",
+        response.status
+      );
+      return false;
+    }
+
+    const result = await response.json();
+
+    if (result.success !== true) {
+      console.warn("Contact form: Turnstile verification failed.");
+      return false;
+    }
+
+    // Verify the expected hostname in production.
+    // Cloudflare test keys use test hostnames, so this
+    // check applies only to real production submissions.
+    if (
+      IS_PRODUCTION &&
+      !["cpg.dev", "www.cpg.dev"].includes(result.hostname)
+    ) {
+      console.warn("Contact form: Turnstile hostname mismatch.");
+      return false;
+    }
+
+    return true;
+
+  } catch (error) {
+    console.error(
+      "Turnstile verification error:",
+      error.message
+    );
+
+    return false;
+  }
+}
+
+
+// --------------------------------------------------
 // PRODUCTION HTTPS REDIRECT
 // --------------------------------------------------
 
-// Heroku terminates HTTPS at its proxy.
-// Redirect production HTTP requests to HTTPS.
-if (process.env.ENVIRONMENT === "prod") {
+if (IS_PRODUCTION) {
   app.set("trust proxy", 1);
 
   app.use((req, res, next) => {
@@ -72,9 +157,6 @@ app.set("views", path.join(__dirname, "views"));
 // MIDDLEWARE
 // --------------------------------------------------
 
-// Parse standard HTML forms and JSON request bodies.
-// Limit request sizes and reject compressed request bodies
-// to reduce denial-of-service attack exposure.
 app.use(express.urlencoded({
   extended: false,
   limit: "20kb",
@@ -86,7 +168,6 @@ app.use(express.json({
   inflate: false
 }));
 
-// Serve CSS, JavaScript, fonts and images.
 app.use(express.static(path.join(__dirname, "public")));
 
 
@@ -94,42 +175,34 @@ app.use(express.static(path.join(__dirname, "public")));
 // PAGE ROUTES
 // --------------------------------------------------
 
-// Homepage
 app.get("/", (req, res) => {
   res.render("cpg");
 });
 
-// Digital Intelligence
 app.get("/services/digital-intelligence", (req, res) => {
   res.render("digital-intelligence");
 });
 
-// AI Visibility & GEO
 app.get("/services/ai-visibility-geo", (req, res) => {
   res.render("ai-visibility-geo");
 });
 
-// Optimization & Development
 app.get("/services/optimization-development", (req, res) => {
   res.render("optimization-development");
 });
 
-// Digital Performance Audit
 app.get("/digital-performance-audit", (req, res) => {
   res.render("digital-performance-audit");
 });
 
-// Inside CPG: the website itself serves as a living case study.
 app.get("/inside-cpg", (req, res) => {
   res.render("inside-cpg");
 });
 
-// About CPG
 app.get("/about", (req, res) => {
   res.render("about");
 });
 
-// Privacy Policy
 app.get("/privacy", (req, res) => {
   res.render("privacy");
 });
@@ -139,8 +212,6 @@ app.get("/privacy", (req, res) => {
 // CONTACT FORM — RATE LIMITING
 // --------------------------------------------------
 
-// Limit submissions from the same IP address.
-// This reduces automated abuse but is not a complete bot defense.
 const contactLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
@@ -148,12 +219,12 @@ const contactLimiter = rateLimit({
   legacyHeaders: false,
 
   handler: (req, res) => {
-    return res.status(429).render("contact", {
+    return renderContact(res, {
       service: getContactService(req.body?.service),
       status: "error",
       feedback:
         "Too many inquiries were submitted. Please try again later."
-    });
+    }, 429);
   }
 });
 
@@ -162,15 +233,10 @@ const contactLimiter = rateLimit({
 // CONTACT FORM — DISPLAY
 // --------------------------------------------------
 
-// Preserve service context from links such as:
-// /contact?service=ai-visibility-geo
 app.get("/contact", (req, res) => {
-  const service = getContactService(req.query.service);
-
-  res.render("contact", {
-    service,
-    status: req.query.sent === "1" ? "success" : null,
-    feedback: null
+  return renderContact(res, {
+    service: getContactService(req.query.service),
+    status: req.query.sent === "1" ? "success" : null
   });
 });
 
@@ -179,12 +245,7 @@ app.get("/contact", (req, res) => {
 // CONTACT FORM — SUBMISSION
 // --------------------------------------------------
 
-// Validate submissions, filter spam, and deliver inquiries through Resend.
 app.post("/contact", contactLimiter, async (req, res) => {
-
-  // ------------------------------------------------
-  // NORMALIZE INPUT
-  // ------------------------------------------------
 
   const body = req.body || {};
 
@@ -215,13 +276,8 @@ app.post("/contact", contactLimiter, async (req, res) => {
   // HONEYPOT SPAM PROTECTION
   // ------------------------------------------------
 
-  // Legitimate visitors should never populate this field.
-  // Silently discard submissions that fill the honeypot.
   if (body.website) {
-    console.warn(
-      "Contact form: Honeypot submission blocked."
-    );
-
+    console.warn("Contact form: Honeypot submission blocked.");
     return res.redirect(303, "/contact");
   }
 
@@ -230,24 +286,19 @@ app.post("/contact", contactLimiter, async (req, res) => {
   // KNOWN SPAM PATTERN PROTECTION
   // ------------------------------------------------
 
-  // Block recurring automated test submissions.
-  // Match the complete pattern to minimize false positives.
   const isKnownSpam =
     name.toLowerCase() === "test user" &&
     company.toLowerCase() === "test company" &&
     message.toLowerCase() === "test";
 
   if (isKnownSpam) {
-    console.warn(
-      "Contact form: Known spam pattern blocked."
-    );
-
+    console.warn("Contact form: Known spam pattern blocked.");
     return res.redirect(303, "/contact");
   }
 
 
   // ------------------------------------------------
-  // SERVER-SIDE VALIDATION
+  // SERVER-SIDE INPUT VALIDATION
   // ------------------------------------------------
 
   const validEmail =
@@ -263,12 +314,62 @@ app.post("/contact", contactLimiter, async (req, res) => {
     message.length <= 5000;
 
   if (!validSubmission) {
-    return res.status(400).render("contact", {
+    return renderContact(res, {
       service,
       status: "error",
       feedback:
         "Please check the required fields and include a message of at least 10 characters."
-    });
+    }, 400);
+  }
+
+
+  // ------------------------------------------------
+  // TURNSTILE CONFIGURATION CHECK
+  // ------------------------------------------------
+
+  if (!TURNSTILE_SITE_KEY || !TURNSTILE_SECRET_KEY) {
+    console.error("Contact form: Turnstile configuration missing.");
+
+    return renderContact(res, {
+      service,
+      status: "error",
+      feedback:
+        "Online inquiries are temporarily unavailable. Please try again later."
+    }, 503);
+  }
+
+  // Never allow the public Cloudflare test keys in production.
+  if (
+    IS_PRODUCTION &&
+    (
+      TURNSTILE_SITE_KEY === TEST_SITE_KEY ||
+      TURNSTILE_SECRET_KEY === TEST_SECRET_KEY
+    )
+  ) {
+    console.error("Contact form: Production Turnstile keys required.");
+
+    return renderContact(res, {
+      service,
+      status: "error",
+      feedback:
+        "Online inquiries are temporarily unavailable. Please try again later."
+    }, 503);
+  }
+
+
+  // ------------------------------------------------
+  // VERIFY TURNSTILE BEFORE EMAIL DELIVERY
+  // ------------------------------------------------
+
+  const turnstileToken = body["cf-turnstile-response"];
+
+  if (!await verifyTurnstile(turnstileToken)) {
+    return renderContact(res, {
+      service,
+      status: "error",
+      feedback:
+        "We couldn't verify your submission. Please refresh the page and try again."
+    }, 400);
   }
 
 
@@ -285,12 +386,12 @@ app.post("/contact", contactLimiter, async (req, res) => {
       "Contact form: Resend environment configuration is incomplete."
     );
 
-    return res.status(503).render("contact", {
+    return renderContact(res, {
       service,
       status: "error",
       feedback:
         "Online inquiries are temporarily unavailable. Please email us directly."
-    });
+    }, 503);
   }
 
 
@@ -302,14 +403,11 @@ app.post("/contact", contactLimiter, async (req, res) => {
     const { data, error } = await resend.emails.send({
       from: process.env.CONTACT_FROM_EMAIL,
       to: [process.env.CONTACT_TO_EMAIL],
-
-      // Replies go directly to the person submitting the form.
       replyTo: email,
 
       subject:
         `CPG Development — ${CONTACT_SERVICES[service]}`,
 
-      // Plain-text delivery keeps user input out of HTML markup.
       text: [
         "New CPG Development Contact Inquiry",
         "",
@@ -323,13 +421,8 @@ app.post("/contact", contactLimiter, async (req, res) => {
       ].join("\n")
     });
 
-    // Resend can return an API error without throwing.
     if (error) {
-      console.error(
-        "Resend delivery failed:",
-        error.message
-      );
-
+      console.error("Resend delivery failed:", error.message);
       throw new Error("Email delivery failed");
     }
 
@@ -338,21 +431,17 @@ app.post("/contact", contactLimiter, async (req, res) => {
       data?.id || "No message ID returned"
     );
 
-    // Post/Redirect/Get prevents resubmission on page refresh.
     return res.redirect(303, "/contact?sent=1");
 
   } catch (error) {
-    console.error(
-      "Contact submission error:",
-      error.message
-    );
+    console.error("Contact submission error:", error.message);
 
-    return res.status(500).render("contact", {
+    return renderContact(res, {
       service,
       status: "error",
       feedback:
         "We couldn't send your inquiry. Please try again or email us directly."
-    });
+    }, 500);
   }
 });
 
@@ -372,22 +461,14 @@ app.use((req, res) => {
 
 const PORT = process.env.PORT || 8080;
 
-if (process.env.ENVIRONMENT === "prod") {
-
-  // Heroku requires binding to the supplied PORT.
+if (IS_PRODUCTION) {
   app.listen(PORT, () => {
-    console.log(
-      `CPG Development running on port ${PORT}`
-    );
+    console.log(`CPG Development running on port ${PORT}`);
   });
-
 } else {
-
-  // Bind locally during development.
   app.listen(PORT, "127.0.0.1", () => {
     console.log(
       `CPG Development running at http://127.0.0.1:${PORT}`
     );
   });
-
 }

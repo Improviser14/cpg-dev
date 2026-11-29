@@ -208,15 +208,34 @@
                   rows="6"
                   minlength="10"
                   maxlength="5000"
-                  required>
-                </textarea>
+                  required></textarea>
 
               </div>
 
             </div>
 
 
-            <!-- ENABLED SUBMIT BUTTON -->
+            <!-- CLOUDFLARE TURNSTILE -->
+            <!-- Cloudflare automatically adds the hidden
+                 cf-turnstile-response verification field. -->
+            <% if (typeof turnstileSiteKey !== "undefined" && turnstileSiteKey) { %>
+
+              <div
+                class="cpg-contact-turnstile"
+                style="margin-top: 28px;">
+
+                <div
+                  class="cf-turnstile"
+                  data-sitekey="<%= turnstileSiteKey %>"
+                  data-theme="dark">
+                </div>
+
+              </div>
+
+            <% } %>
+
+
+            <!-- SUBMIT BUTTON -->
             <button
               class="cpg-contact-submit"
               type="submit">
@@ -230,6 +249,7 @@
             <!-- FORM NOTE -->
             <p class="cpg-contact-form-note">
               Your inquiry will be sent directly to CPG Development.
+              Automated verification helps protect this form from spam.
             </p>
 
           </form>
@@ -309,5 +329,14 @@
   </main>
 
   <%- include('partials/footer') %>
+
+  <!-- Load Turnstile only on the contact page when configured. -->
+  <% if (typeof turnstileSiteKey !== "undefined" && turnstileSiteKey) { %>
+    <script
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+      async
+      defer></script>
+  <% } %>
+
 </body>
 </html>
