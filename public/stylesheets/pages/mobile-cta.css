@@ -1,0 +1,33 @@
+/* ============================================================
+   GLOBAL — MOBILE CTA ALIGNMENT & SPACING
+   ============================================================ */
+
+@media (max-width: 800px) {
+  main .cpg-button,
+  main .button,
+  main .btn,
+  main .cta-button {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 32px auto;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.4;
+  }
+
+  /* Service page hero spacing */
+
+  .service-hero {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .service-hero .button:last-child {
+    margin-bottom: 0;
+  }
+}
+
