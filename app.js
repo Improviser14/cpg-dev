@@ -13,6 +13,9 @@ const { rateLimit } = require("express-rate-limit");
 
 const app = express();
 
+// Do not advertise the application framework in HTTP headers.
+app.disable("x-powered-by");
+
 const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
   : null;
