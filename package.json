@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "CPG Development Digital intelligence and AI strategy website",
   "engines": {
-    "node": ">=18"
-  },
+  "node": "26.x"
+},
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
