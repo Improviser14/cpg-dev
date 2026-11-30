@@ -1,0 +1,43 @@
+/* ============================================================
+   BUTTONS / CTAs
+   ============================================================ */
+
+.cpg-button,
+.button,
+.btn,
+.cta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 13px 24px;
+  color: var(--cpg-white);
+  font-size: 1rem;
+  border: 1px solid var(--cpg-purple);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cpg-button:hover,
+.button:hover,
+.btn:hover,
+.cta-button:hover {
+  color: var(--cpg-white);
+  background: var(--cpg-purple);
+  transform: translateY(-2px);
+}
+
+.cpg-button--secondary,
+.button--secondary,
+.btn-secondary {
+  background: transparent;
+  border-color: var(--cpg-border);
+}
+
+.cpg-button--secondary:hover,
+.button--secondary:hover,
+.btn-secondary:hover {
+  background: var(--cpg-surface-light);
+  border-color: var(--cpg-purple);
+}
+
