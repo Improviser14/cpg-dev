@@ -1,0 +1,28 @@
+/* ============================================================
+   GENERAL SECTIONS
+   ============================================================ */
+
+.cpg-section,
+.content-section {
+  padding: 100px 24px;
+}
+
+.cpg-section:nth-of-type(even) {
+  background: var(--cpg-surface);
+}
+
+.cpg-section__inner,
+.section-inner {
+  width: min(100%, var(--cpg-max-width));
+  margin-inline: auto;
+}
+
+.cpg-section__intro,
+.section-intro {
+  max-width: var(--cpg-content-width);
+  margin: 0 auto 55px;
+  color: var(--cpg-muted);
+  font-size: 1.1rem;
+  text-align: center;
+}
+

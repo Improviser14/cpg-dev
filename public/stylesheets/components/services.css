@@ -1,0 +1,74 @@
+/* ============================================================
+   SERVICES / WHAT WE DO
+   ============================================================ */
+
+#services {
+  padding: 100px 24px;
+}
+
+.services-grid,
+.cpg-services-grid {
+  width: min(100%, var(--cpg-max-width));
+  margin: 50px auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.service-card,
+.cpg-service-card {
+  display: flex;
+  flex-direction: column;
+  padding: 32px;
+  background: linear-gradient(
+    145deg,
+    rgba(138, 43, 226, 0.07),
+    rgba(255, 255, 255, 0.015)
+    );
+  border: 1px solid var(--cpg-border);
+  border-radius: var(--cpg-radius);
+  transition: transform var(--cpg-transition),
+    border-color var(--cpg-transition),
+    background-color var(--cpg-transition);
+}
+
+.service-card:hover,
+.cpg-service-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--cpg-purple-border);
+}
+
+.service-card h3,
+.cpg-service-card h3 {
+  min-height: 2.4em;
+}
+
+.service-card p,
+.cpg-service-card p {
+  color: var(--cpg-muted);
+}
+
+.service-card ul,
+.cpg-service-card ul {
+  margin: 5px 0 25px;
+  padding-left: 22px;
+}
+
+.service-card li,
+.cpg-service-card li {
+  margin-bottom: 7px;
+  color: var(--cpg-text);
+}
+
+.service-card > a:last-child,
+.cpg-service-card > a:last-child {
+  margin-top: auto;
+  color: var(--cpg-purple-light);
+  font-size: 1rem;
+}
+
+.service-card > a:last-child:hover,
+.cpg-service-card > a:last-child:hover {
+  color: var(--cpg-white);
+}
+
