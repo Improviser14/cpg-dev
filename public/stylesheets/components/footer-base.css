@@ -1,0 +1,43 @@
+/* ============================================================
+   BASE FOOTER ELEMENT STYLES
+   ============================================================ */
+
+footer {
+  padding: 70px 24px 30px;
+  background: #050505;
+  border-top: 1px solid var(--cpg-border);
+}
+
+footer h2,
+footer h3,
+footer h4 {
+  margin-bottom: 18px;
+  color: var(--cpg-white);
+  font-size: 1.05rem;
+  text-align: left;
+}
+
+footer p {
+  color: var(--cpg-muted);
+  text-align: left;
+}
+
+footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+footer li {
+  margin-bottom: 10px;
+}
+
+footer a {
+  color: var(--cpg-muted);
+  font-size: 0.95rem;
+}
+
+footer a:hover {
+  color: var(--cpg-purple-light);
+}
+

@@ -1,0 +1,10 @@
+/* ============================================================
+   LEGACY COMPATIBILITY
+   Temporary support while old markup is phased out
+   ============================================================ */
+
+#copyright {
+  color: var(--cpg-muted);
+  text-align: center;
+}
+
