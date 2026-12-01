@@ -1,0 +1,23 @@
+/* ============================================================
+   FINAL CTA
+   ============================================================ */
+
+.final-cta,
+.cpg-final-cta {
+  padding: 120px 24px;
+  text-align: center;
+  background: radial-gradient(
+    circle at center,
+    rgba(138, 43, 226, 0.14),
+    transparent 55%
+    ),
+    var(--cpg-black);
+}
+
+.final-cta p,
+.cpg-final-cta p {
+  max-width: 760px;
+  margin-inline: auto;
+  color: var(--cpg-muted);
+}
+

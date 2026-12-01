@@ -14,6 +14,8 @@ const sourceFiles = [
   path.join(styles, "components", "sections.css"),
   path.join(styles, "components", "services.css"),
   path.join(styles, "components", "implementation.css"),
+  path.join(styles, "components", "audit.css"),
+  path.join(styles, "components", "final-cta.css"),
   path.join(styles, "cpg-core-after-buttons.css"),
   path.join(styles, "components", "header.css"),
   path.join(styles, "pages", "contact.css"),
